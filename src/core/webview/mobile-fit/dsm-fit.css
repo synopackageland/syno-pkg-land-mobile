@@ -8,7 +8,11 @@
     padding: 0 0 4px !important; margin-left: 0 !important; white-space: normal;
   }
   html.spl-fit:not(#spl-fit-id) .x-form-element { padding-left: 0 !important; }
-  html.spl-fit:not(#spl-fit-id) .x-form-element > .x-form-text,
+  /* A text box keeps DSM's own box: its height leaves the padding and border outside, and
+     inside them a 16px value (see below) is cut off. The cap leaves room for them */
+  html.spl-fit:not(#spl-fit-id) .x-form-element > input.x-form-text { max-width: calc(100% - 24px) !important; }
+  /* A number is short: a compact box, whatever width the desktop gave it */
+  html.spl-fit:not(#spl-fit-id) input.x-form-text.x-form-num-field { max-width: 96px !important; }
   html.spl-fit:not(#spl-fit-id) .x-form-element > .x-form-field-wrap,
   html.spl-fit:not(#spl-fit-id) .x-form-element > .x-form-display-field,
   html.spl-fit:not(#spl-fit-id) .x-form-element > .x-form-composite,
@@ -21,9 +25,18 @@
   /* Composite rows (field + button, value + unit): wrap instead of clip */
   html.spl-fit:not(#spl-fit-id) .x-form-element > .x-form-composite { width: auto !important; margin-left: 0 !important; }
   html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner { width: auto !important; height: auto !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; overflow: visible !important; }
-  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner > .x-box-item { position: static !important; left: auto !important; top: auto !important; margin-left: 0 !important; max-width: 100%; }
+  /* The row's gap is the only spacing: DSM's margins for its absolute layout (a button's 6px
+     right and bottom) put a wrapped button off the field's edge */
+  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner > .x-box-item { position: static !important; left: auto !important; top: auto !important; margin: 0 !important; max-width: 100%; }
   /* A field with a trigger (date, combo) keeps its button next to it when the row wraps */
   html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner > .x-box-item.x-form-field-wrap { position: relative !important; }
+  /* A menu with a button beside it (a profile and "Edit rules"): the menu takes the line the
+     button leaves, at least half of it; below that the button wraps under a full-width menu.
+     Its text box and arrow lay out in the menu's width, not in the desktop's pixels */
+  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-box-item.x-form-field-wrap { display: flex !important; flex: 1 1 0; min-width: 50%; width: auto !important; }
+  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-form-field-wrap > .x-form-text { flex: 1 1 auto; width: auto !important; min-width: 0; }
+  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-form-field-wrap > .x-form-trigger { position: static !important; flex: none; }
+  html.spl-fit:not(#spl-fit-id) .x-form-composite > .x-box-inner > .x-btn.x-box-item { flex: none; }
 
   /* Tabs: one swipeable row instead of a clipped strip */
   html.spl-fit:not(#spl-fit-id) .x-tab-strip-wrap { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
