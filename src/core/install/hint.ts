@@ -42,3 +42,13 @@ export function isDismissed(store: Store | undefined): boolean {
 export function rememberDismissed(store: Store | undefined, now = Date.now()): void {
   try { store?.setItem(DISMISSED_KEY, String(now)); } catch { /* Private mode: hidden for this visit only */ }
 }
+
+type MetaDoc = { querySelector(selector: string): { getAttribute(name: string): string | null } | null };
+/**
+ * The name the page goes by on the home screen: its apple-mobile-web-app-title, which iOS also
+ * puts under the icon. A package that serves this build under its own name (Syno DSM Mobile's /m
+ * says "Syno DSM") sets it there, so the card names that App, not the Android App's name
+ */
+export function homeScreenName(doc: MetaDoc | undefined, fallback: string): string {
+  try { return doc?.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute('content')?.trim() || fallback; } catch { return fallback; }
+}

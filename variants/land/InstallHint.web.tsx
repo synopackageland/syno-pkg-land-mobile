@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { installKind, isDismissed, rememberDismissed, type InstallKind } from '../../src/core/install/hint';
+import { homeScreenName, installKind, isDismissed, rememberDismissed, type InstallKind } from '../../src/core/install/hint';
 import { fill } from '../../src/core/i18n/strings';
 import { installStrings } from '../../src/core/install/strings';
 import { DSM_TOUCH_ICON, applyDrawnHomeIcons } from '../../src/core/install/dsm-icons';
@@ -72,7 +72,7 @@ export function InstallHint({ name, locale }: InstallHintProps) {
     deferred = undefined; changed();
     try { await event.prompt(); if ((await event.userChoice)?.outcome === 'accepted') setAdded(true); } catch { /* The browser declined to show it */ }
   };
-  return <HintCard kind={kind} icon={icon} title={fill(t.title, { name })} detail={t.detail} closeLabel={t.close} onClose={close}>
+  return <HintCard kind={kind} icon={icon} title={fill(t.title, { name: homeScreenName(typeof document === 'undefined' ? undefined : document, name) })} detail={t.detail} closeLabel={t.close} onClose={close}>
     {kind === 'ios' ? <View style={{ flexDirection: 'row', gap: spacing.xs }} accessibilityRole="list" accessibilityLabel={t.steps}>
       <Step n={1} icon="ios-share" text={t.stepShare} />
       <Step n={2} icon="add-box" text={t.stepAdd} />
