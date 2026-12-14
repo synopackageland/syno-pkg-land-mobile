@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DISMISSED_KEY, installKind, iosSafari, isDismissed, rememberDismissed, type InstallEnv } from '../src/core/install/hint.ts';
+import { DISMISSED_KEY, homeScreenName, installKind, iosSafari, isDismissed, rememberDismissed, type InstallEnv } from '../src/core/install/hint.ts';
 import { installLocale, installLocales, installStrings } from '../src/core/install/strings.ts';
 
 const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
@@ -43,6 +43,14 @@ test('install hint: closing it is remembered, and blocked storage never throws',
   assert.equal(isDismissed(blocked), false);
   assert.doesNotThrow(() => rememberDismissed(blocked));
   assert.equal(isDismissed(undefined), false);
+});
+test('install hint: the card names the App the page calls itself on the home screen', () => {
+  const page = (content: string | null) => ({ querySelector: (selector: string) => selector === 'meta[name="apple-mobile-web-app-title"]' && content !== null ? { getAttribute: (name: string) => name === 'content' ? content : null } : null });
+  assert.equal(homeScreenName(page('Syno DSM'), 'Package Land'), 'Syno DSM');
+  assert.equal(homeScreenName(page('  '), 'Package Land'), 'Package Land');
+  assert.equal(homeScreenName(page(null), 'Package Land'), 'Package Land');
+  assert.equal(homeScreenName(undefined, 'Package Land'), 'Package Land');
+  assert.equal(homeScreenName({ querySelector: () => { throw new Error('SyntaxError'); } }, 'Package Land'), 'Package Land');
 });
 test('install hint copy: nine locales, every key, no trailing periods or ellipses', () => {
   const keys = Object.keys(installLocales.en).sort();
