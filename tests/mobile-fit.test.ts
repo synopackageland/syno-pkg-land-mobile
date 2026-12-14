@@ -611,6 +611,28 @@ test('toolbars wider than the phone, Ext and Vue, fade at the edge where more bu
   assert.ok(vue.classList.has('spl-fit-more-start')); assert.ok(!vue.classList.has('spl-fit-more-end'));
 });
 
+test('form fields: text boxes keep DSM\'s box, numbers are compact, a menu and its button share a line', () => {
+  const css = readFileSync('src/core/webview/mobile-fit/dsm-fit.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const P = 'html.spl-fit:not(#spl-fit-id) ';
+  const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(m => m[1].split(',').some(s => s.trim() === P + selector)).map(m => m[2]).join(';');
+  // DSM sizes a text box with its padding and border outside its height: border-box would
+  // squeeze a 28px field to 20px and cut its 16px value off
+  assert.ok(!/box-sizing/.test(rules('.x-form-element > input.x-form-text')));
+  assert.ok(!/box-sizing/.test(rules('.x-form-element > .x-form-text')));
+  assert.match(rules('.x-form-element > input.x-form-text'), /max-width: calc\(100% - 24px\) !important/);
+  // Same weight as the cap above, and later: a number box stays compact
+  assert.match(rules('input.x-form-text.x-form-num-field'), /max-width: 96px !important/);
+  assert.ok(css.indexOf(P + 'input.x-form-text.x-form-num-field') > css.indexOf(P + '.x-form-element > input.x-form-text'));
+  // A composite row is spaced by its gap alone; DSM's button margins are dropped
+  assert.match(rules('.x-form-composite > .x-box-inner > .x-box-item'), /margin: 0 !important/);
+  // A menu beside a button takes the rest of the line (at least half), its box and arrow inside it
+  const menu = rules('.x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-box-item.x-form-field-wrap');
+  assert.match(menu, /display: flex !important; flex: 1 1 0; min-width: 50%; width: auto !important/);
+  assert.match(rules('.x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-form-field-wrap > .x-form-text'), /flex: 1 1 auto; width: auto !important; min-width: 0/);
+  assert.match(rules('.x-form-composite > .x-box-inner:has(> .x-btn.x-box-item) > .x-form-field-wrap > .x-form-trigger'), /position: static !important/);
+  assert.match(rules('.x-form-composite > .x-box-inner > .x-btn.x-box-item'), /flex: none/);
+});
+
 test('toolbars scroll sideways, menu splitbars are hidden, and collapsed panels stay reachable', () => {
   const css = readFileSync('src/core/webview/mobile-fit/dsm-fit.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
     // (Animations named with the fit's prefix hold no selectors)
